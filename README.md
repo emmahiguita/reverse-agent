@@ -1,26 +1,22 @@
-# Reverse Agent Bridge v0.3
+# Reverse Agent Bridge v0.4
 
 A browser-mediated engineering runtime that turns a compatible SaaS chat UI into a **reasoning surface** while keeping all authority over files, Git, processes and Android devices in a local policy-controlled runtime.
 
 ```text
-Web chat → Playwright/CDP → <agent_tool> → local policy → tools → sanitized <tool_result> → web chat
+Web chat → Multi-Engine Browser Runtime (Playwright/Selenium) → <agent_tool> → local policy → tools → sanitized <tool_result> → web chat
 ```
 
-## v0.3 highlights
+## v0.4 highlights
 
-- Project detection for Android/Gradle, Flutter, Node, Rust and Python.
-- Concise repository map with symbols/imports.
-- Bounded 120-line file viewer by default.
-- Structured compiler/test/runtime error classification.
-- `verify_project` completion gate and repeated-failure repair guard.
-- `autofix` workflow with isolated Git worktree, baseline verification, repair attempts, final verification and evidence.
-- Dirty working-copy mirroring into a private worktree baseline without modifying the original checkout.
-- Optional checkpoint/restore tools available only inside isolated worktrees.
-- Optional independent read-only SaaS reviewer.
-- Android ADB toolchain and end-to-end device smoke check.
-- Optional ephemeral Docker execution sandbox for agent-controlled build/shell commands.
-- CDP attachment to an existing Chromium browser.
-- Node code-search fallback when ripgrep is unavailable.
+- **Decoupled Multi-Engine Browser Runtime**: Independent `BrowserDriver` & `BrowserSession` abstraction layer (SOLID).
+- **Playwright & Selenium Support**: Full support for Playwright (Managed persistent profiles & CDP) and Selenium (Managed automated ChromeDriver & CDP).
+- **BrowserPool**: Session management and reuse across multiple chat tabs with health status tracking and protected single-attempt auto-recovery.
+- **Profile Discovery**: `ProfileDiscoveryService` for safe, read-only discovery of installed Chrome and Edge profiles without touching credentials.
+- **Separated Configs**: Clear decoupling between browser runtime definitions (`config/browsers/`) and SaaS provider manifests (`config/providers/`).
+- **Tab Selection**: Deterministic URL regex and title regex matching to prevent multi-tab crosstalk.
+- **Project Detection**: Android/Gradle, Flutter, Node, Rust and Python toolchains.
+- **Git Worktrees & Repair Gates**: Isolated worktree baseline, error classifier, and `verify_project` verification gates.
+- **Android ADB & Docker Sandbox**: Dynamic ADB toolchain and containerized build/test sandbox.
 
 ## Install
 

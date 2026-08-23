@@ -1,11 +1,11 @@
-# Reverse Agent Bridge v0.3 — Runtime de ingeniería verificable
+# Reverse Agent Bridge v0.4 — Runtime de ingeniería verificable
 
-Reverse Agent Bridge conserva la idea original:
+Reverse Agent Bridge desacopla completamente el motor de navegación del núcleo del agente:
 
 ```text
 Chat SaaS web
     ↓
-Playwright / CDP
+Multi-Engine Browser Runtime (Playwright / Selenium)
     ↓
 Protocolo <agent_tool>
     ↓
@@ -22,22 +22,16 @@ Chat SaaS
 
 El chat web **no obtiene acceso directo al PC**. Solo solicita acciones estructuradas. El runtime local valida rutas, permisos, secretos, procesos, Git y dispositivos.
 
-## Qué agregó v0.3
+## Novedades de v0.4
 
-- Detección real de Android/Gradle, Flutter, Node, Rust y Python.
-- `repo_map` conciso con símbolos/imports para no enviar repositorios completos al modelo.
-- Lecturas de archivo acotadas a 120 líneas por defecto.
-- `verify_project` como puerta de finalización.
-- Clasificador de errores de Kotlin, Java, TypeScript, Gradle, tests, Android runtime, Python, Rust y dependencias.
-- `autofix` con reparación iterativa y límite de intentos.
-- Git worktree aislado por tarea; replica tus cambios sin commit en un baseline privado y no toca la rama original.
-- Checkpoints/restauración únicamente dentro de worktrees aislados.
-- Revisor SaaS opcional en modo **read-only**.
-- Android Device Agent: ADB devices/install/launch/logcat/screenshot/smoke check.
-- Sandbox Docker opcional para build/shell con `--network none`, `no-new-privileges` y `cap-drop ALL`.
-- Soporte CDP para adjuntarse a Chrome/Edge ya abierto.
-- Evidencia reproducible por ejecución.
-- Fallback de búsqueda Node si `rg` no está instalado.
+- **Browser Runtime Multi-Motor (SOLID)**: Contratos desacoplados `BrowserDriver` y `BrowserSession`.
+- **Soporte Playwright y Selenium**: Compatibilidad completa con Playwright (perfiles persistentes y CDP) y Selenium WebDriver (Selenium Manager para ChromeDriver automático y CDP).
+- **BrowserPool**: Pool de sesiones con estados de salud (`connecting`, `healthy`, `busy`, `degraded`, `disconnected`) y auto-reconexión protegida de un solo intento.
+- **ProfileDiscoveryService**: Descubrimiento seguro de perfiles de Google Chrome y Microsoft Edge desde `Local State` sin acceder a credenciales.
+- **Separación de Configuraciones**: Definiciones de navegador en `config/browsers/` y manifiestos de sitios en `config/providers/` con `browserRef` y selección determinista de pestaña por regex.
+- **Detección de Proyectos**: Android/Gradle, Flutter, Node, Rust y Python.
+- **Git Worktrees & Verificación**: Baseline privado para worktrees, clasificador de errores y gates de verificación obligatorios.
+- **Herramientas Android/ADB y Sandbox Docker**: Acciones ADB y ejecución aislada en contenedores con privilegios reducidos.
 
 ## Instalación
 
