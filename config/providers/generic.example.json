@@ -1,0 +1,30 @@
+{
+  "name": "generic-chat",
+  "url": "https://example.com/chat",
+  "profileDir": ".browser-profiles/generic-chat",
+  "composer": [
+    { "kind": "testId", "value": "chat-composer" },
+    { "kind": "testId", "value": "prompt-textarea" },
+    { "kind": "role", "role": "textbox" },
+    { "kind": "label", "value": "Message" },
+    { "kind": "css", "value": "textarea" },
+    { "kind": "css", "value": "[contenteditable='true']" }
+  ],
+  "send": [
+    { "kind": "testId", "value": "send-button" },
+    { "kind": "role", "role": "button", "namePattern": "send|submit|enviar|mandar" },
+    { "kind": "css", "value": "button[type='submit']" }
+  ],
+  "assistantMessages": [
+    { "kind": "testId", "value": "assistant-message" }
+  ],
+  "generationIndicators": [
+    { "kind": "testId", "value": "generation-indicator" },
+    { "kind": "role", "role": "button", "namePattern": "stop|detener" }
+  ],
+  "timeouts": {
+    "navigationMs": 60000,
+    "responseMs": 180000,
+    "stableMs": 1800
+  }
+}

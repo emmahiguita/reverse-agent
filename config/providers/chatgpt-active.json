@@ -1,0 +1,31 @@
+{
+  "name": "chatgpt-active-session",
+  "url": "https://chatgpt.com",
+  "cdpEndpoint": "http://127.0.0.1:9222",
+  "composer": [
+    { "kind": "testId", "value": "prompt-textarea" },
+    { "kind": "css", "value": "#prompt-textarea" },
+    { "kind": "role", "role": "textbox" },
+    { "kind": "css", "value": "textarea" },
+    { "kind": "css", "value": "[contenteditable=\"true\"]" }
+  ],
+  "send": [
+    { "kind": "testId", "value": "send-button" },
+    { "kind": "role", "role": "button", "namePattern": "send|enviar" },
+    { "kind": "css", "value": "button[data-testid=\"send-button\"]" },
+    { "kind": "css", "value": "button[type=\"submit\"]" }
+  ],
+  "assistantMessages": [
+    { "kind": "testId", "value": "conversation-turn-assistant" },
+    { "kind": "css", "value": "[data-message-author-role=\"assistant\"]" }
+  ],
+  "generationIndicators": [
+    { "kind": "testId", "value": "stop-button" },
+    { "kind": "role", "role": "button", "namePattern": "stop|detener" }
+  ],
+  "timeouts": {
+    "navigationMs": 60000,
+    "responseMs": 180000,
+    "stableMs": 2000
+  }
+}

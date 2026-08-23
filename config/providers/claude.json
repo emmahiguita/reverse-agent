@@ -1,0 +1,28 @@
+{
+  "name": "claude",
+  "url": "https://claude.ai/new",
+  "profileDir": ".browser-profiles/claude",
+  "composer": [
+    { "kind": "css", "value": "[contenteditable=\"true\"]" },
+    { "kind": "role", "role": "textbox" },
+    { "kind": "css", "value": "textarea" }
+  ],
+  "send": [
+    { "kind": "role", "role": "button", "namePattern": "send|enviar" },
+    { "kind": "css", "value": "button[aria-label*=\"Send\"]" },
+    { "kind": "css", "value": "button[type=\"submit\"]" }
+  ],
+  "assistantMessages": [
+    { "kind": "css", "value": "[data-is-streaming=\"false\"]" },
+    { "kind": "css", "value": ".font-claude-message" }
+  ],
+  "generationIndicators": [
+    { "kind": "css", "value": "[data-is-streaming=\"true\"]" },
+    { "kind": "role", "role": "button", "namePattern": "stop|detener" }
+  ],
+  "timeouts": {
+    "navigationMs": 60000,
+    "responseMs": 180000,
+    "stableMs": 2000
+  }
+}

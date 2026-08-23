@@ -1,0 +1,23 @@
+{
+  "name": "mock-chat",
+  "url": "http://127.0.0.1:8799",
+  "profileDir": ".browser-profiles/mock-chat",
+  "headless": true,
+  "composer": [
+    { "kind": "testId", "value": "chat-composer" }
+  ],
+  "send": [
+    { "kind": "testId", "value": "send-button" }
+  ],
+  "assistantMessages": [
+    { "kind": "testId", "value": "assistant-message" }
+  ],
+  "generationIndicators": [
+    { "kind": "testId", "value": "generation-indicator" }
+  ],
+  "timeouts": {
+    "navigationMs": 5000,
+    "responseMs": 5000,
+    "stableMs": 100
+  }
+}

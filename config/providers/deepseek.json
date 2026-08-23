@@ -1,0 +1,26 @@
+{
+  "name": "deepseek",
+  "url": "https://chat.deepseek.com",
+  "profileDir": ".browser-profiles/deepseek",
+  "composer": [
+    { "kind": "css", "value": "#chat-input" },
+    { "kind": "role", "role": "textbox" },
+    { "kind": "css", "value": "textarea" }
+  ],
+  "send": [
+    { "kind": "role", "role": "button", "namePattern": "send|enviar" },
+    { "kind": "css", "value": "button[type=\"submit\"]" },
+    { "kind": "css", "value": ".ds-icon-button" }
+  ],
+  "assistantMessages": [
+    { "kind": "css", "value": ".ds-markdown" }
+  ],
+  "generationIndicators": [
+    { "kind": "role", "role": "button", "namePattern": "stop|detener" }
+  ],
+  "timeouts": {
+    "navigationMs": 60000,
+    "responseMs": 180000,
+    "stableMs": 2000
+  }
+}

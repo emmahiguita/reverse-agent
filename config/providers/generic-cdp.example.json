@@ -1,0 +1,20 @@
+{
+  "name": "generic-chat-cdp",
+  "url": "https://example.com/chat",
+  "profileDir": "../../.browser-profiles/unused-when-cdp",
+  "cdpUrl": "http://127.0.0.1:9222",
+  "headless": false,
+  "composer": [
+    { "kind": "testId", "value": "prompt-textarea" },
+    { "kind": "role", "role": "textbox" },
+    { "kind": "css", "value": "textarea" },
+    { "kind": "css", "value": "[contenteditable='true']" }
+  ],
+  "send": [
+    { "kind": "testId", "value": "send-button" },
+    { "kind": "role", "role": "button", "namePattern": "send|submit|enviar|mandar" }
+  ],
+  "assistantMessages": [],
+  "generationIndicators": [],
+  "timeouts": { "navigationMs": 60000, "responseMs": 180000, "stableMs": 1800 }
+}
