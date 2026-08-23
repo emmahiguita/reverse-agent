@@ -27,7 +27,7 @@ const html = `<!doctype html>
         respond('<agent_tool>\\n'+JSON.stringify({protocol:'reverse-agent/1.0',type:'tool_call',id:'mock-read-1',tool:'read_file',arguments:{path:'package.json',startLine:1,endLine:8}}, null, 2)+'\\n</agent_tool>');
         return;
       }
-      if(text.includes('<tool_result>') && step===1) {
+      if(text.includes('<tool_result') && step===1) {
         step=2;
         respond('<agent_final>Mock end-to-end bridge verified: browser -> tool call -> local file read -> tool result -> final response.</agent_final>');
         return;
