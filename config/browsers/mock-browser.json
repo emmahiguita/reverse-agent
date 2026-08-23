@@ -1,0 +1,11 @@
+{
+  "id": "mock-browser",
+  "kind": "playwright-managed",
+  "channel": "chromium",
+  "userDataDir": ".browser-profiles/mock-browser",
+  "headless": true,
+  "keepAlive": false,
+  "allowedOrigins": [
+    "http://127.0.0.1:8799"
+  ]
+}

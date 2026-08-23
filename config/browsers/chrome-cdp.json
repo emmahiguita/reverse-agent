@@ -1,0 +1,13 @@
+{
+  "id": "chrome-cdp",
+  "kind": "playwright-cdp",
+  "cdpUrl": "http://127.0.0.1:9222",
+  "headless": false,
+  "keepAlive": true,
+  "allowedOrigins": [
+    "https://chatgpt.com",
+    "https://claude.ai",
+    "https://chat.deepseek.com",
+    "https://chat.qwenlm.ai"
+  ]
+}

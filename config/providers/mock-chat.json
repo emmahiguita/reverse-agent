@@ -1,8 +1,12 @@
 {
   "name": "mock-chat",
+  "browserRef": "../browsers/mock-browser.json",
   "url": "http://127.0.0.1:8799",
-  "profileDir": ".browser-profiles/mock-chat",
-  "headless": true,
+  "tab": {
+    "urlPattern": "^http://127\\.0\\.0\\.1:8799",
+    "titlePattern": "Mock Chat",
+    "openIfMissing": true
+  },
   "composer": [
     { "kind": "testId", "value": "chat-composer" }
   ],
@@ -15,6 +19,7 @@
   "generationIndicators": [
     { "kind": "testId", "value": "generation-indicator" }
   ],
+  "responseStrategy": "assistant-message",
   "timeouts": {
     "navigationMs": 5000,
     "responseMs": 5000,

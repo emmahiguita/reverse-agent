@@ -4,9 +4,12 @@ import path from 'node:path';
 import process from 'node:process';
 import readline from 'node:readline/promises';
 import { randomBytes } from 'node:crypto';
-import { ProviderConfigSchema } from './domain/provider-config.js';
+import { ProviderConfigSchema, type ProviderConfig } from './domain/provider-config.js';
+import { BrowserConnectionConfigSchema, type BrowserConnectionConfig } from './domain/browser-config.js';
 import { createAgentLoopFromRuntime, createRuntime, type RuntimeOptions } from './application/runtime.js';
-import { UniversalBrowserProvider } from './infrastructure/browser/universal-browser-provider.js';
+import { BrowserChatProvider } from './infrastructure/browser/chat-site-provider.js';
+import { BrowserManager } from './infrastructure/browser/browser-manager.js';
+import { ProfileDiscoveryService, type ChromiumFamily } from './infrastructure/browser/profile-discovery.js';
 import { createServer } from './infrastructure/server/create-server.js';
 import { GitWorktreeManager, type WorktreeSession } from './infrastructure/git/worktree-manager.js';
 import { ProjectDetector } from './infrastructure/project/project-detector.js';
@@ -34,6 +37,76 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (command === 'browser-profiles') {
+    const browser = (optionalString(args.browser) ?? 'chrome') as ChromiumFamily;
+    if (!['chrome', 'edge'].includes(browser)) throw new Error('--browser must be chrome or edge');
+    const service = new ProfileDiscoveryService();
+    const profiles = await service.discover(browser);
+    console.log(`\nDiscovered ${browser.toUpperCase()} profiles (${profiles.length}):`);
+    for (const p of profiles) {
+      console.log(`  - [${p.directory}] "${p.name}" ${p.lastUsed ? '(last used)' : ''}`);
+    }
+    return;
+  }
+
+  if (command === 'browser-doctor') {
+    const browserConfigFile = required(args, 'browser-config');
+    const browserConfig = await loadBrowserConfig(browserConfigFile);
+    const manager = new BrowserManager();
+    const session = await manager.connect(browserConfig);
+    try {
+      const url = await session.currentUrl();
+      console.log(`Successfully connected to ${browserConfig.kind} (${browserConfig.id})`);
+      console.log(`Current page URL: ${url}`);
+    } finally {
+      await session.close();
+    }
+    return;
+  }
+
+  if (command === 'browser-tabs') {
+    const browserConfigFile = required(args, 'browser-config');
+    const browserConfig = await loadBrowserConfig(browserConfigFile);
+    const manager = new BrowserManager();
+    const session = await manager.connect(browserConfig);
+    try {
+      const url = await session.currentUrl();
+      console.log(`Active tab: ${url}`);
+    } finally {
+      await session.close();
+    }
+    return;
+  }
+
+  if (command === 'browser-bootstrap' || command === 'login') {
+    let browserConfig: BrowserConnectionConfig;
+    if (args['browser-config']) {
+      browserConfig = await loadBrowserConfig(String(args['browser-config']));
+    } else {
+      const providerPath = required(args, 'provider');
+      const loaded = await loadProviderAndBrowser(providerPath);
+      browserConfig = loaded.browserConfig;
+    }
+
+    const nonHeadlessConfig: BrowserConnectionConfig = {
+      ...browserConfig,
+      headless: false,
+      keepAlive: true
+    };
+
+    const manager = new BrowserManager();
+    const session = await manager.connect(nonHeadlessConfig);
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    try {
+      console.log(`Browser opened with profile (${browserConfig.id}). Sign in if needed, then press Enter to save/close...`);
+      await rl.question('');
+    } finally {
+      rl.close();
+      await session.close();
+    }
+    return;
+  }
+
   if (command === 'run') {
     const requestedWorkspace = required(args, 'workspace');
     const providerPath = required(args, 'provider');
@@ -47,9 +120,9 @@ async function main(): Promise<void> {
     const workspace = session?.workspaceRoot ?? requestedWorkspace;
     if (session) console.log(`Isolated Git worktree: ${session.worktreeRoot}\nBranch: ${session.branch}`);
 
-    const providerConfig = await loadProvider(providerPath);
+    const { providerConfig, browserConfig } = await loadProviderAndBrowser(providerPath);
     const runtime = await createRuntime({ ...runtimeOptions(args, workspace), isolatedWorktree: Boolean(session) });
-    const provider = new UniversalBrowserProvider(providerConfig);
+    const provider = new BrowserChatProvider(providerConfig, browserConfig);
     const loop = createAgentLoopFromRuntime(provider, runtime, {
       maxTurns: numberArg(args['max-turns'], 30, 1, 1000),
       requireVerification: boolArg(args['require-verify']),
@@ -99,7 +172,8 @@ async function main(): Promise<void> {
     });
     await evidence.writeJson('initial-verification.json', initial);
 
-    const provider = new UniversalBrowserProvider(await loadProvider(providerPath));
+    const { providerConfig, browserConfig } = await loadProviderAndBrowser(providerPath);
+    const provider = new BrowserChatProvider(providerConfig, browserConfig);
     const maxRepairs = numberArg(args['repair-attempts'], 5, 1, 50);
     const loop = createAgentLoopFromRuntime(provider, runtime, {
       maxTurns: numberArg(args['max-turns'], 60, 1, 1000),
@@ -141,7 +215,8 @@ async function main(): Promise<void> {
           allowDeviceActions: false,
           auditFile: path.join(evidence.directory, 'review-audit.jsonl')
         });
-        const reviewer = new UniversalBrowserProvider(await loadProvider(reviewerProviderPath));
+        const { providerConfig: revProviderConfig, browserConfig: revBrowserConfig } = await loadProviderAndBrowser(reviewerProviderPath);
+        const reviewer = new BrowserChatProvider(revProviderConfig, revBrowserConfig);
         const reviewLoop = createAgentLoopFromRuntime(reviewer, reviewRuntime, { maxTurns: numberArg(args['reviewer-turns'], 20, 1, 100), requireVerification: false, maxRepairAttempts: 1 });
         const diffInstruction = session
           ? `Use git_diff with base=${session.baseCommit} to inspect every change, including checkpoint commits.`
@@ -190,32 +265,17 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (command === 'login') {
-    const providerPath = required(args, 'provider');
-    const providerConfig = await loadProvider(providerPath);
-    const provider = new UniversalBrowserProvider(providerConfig);
-    await provider.openForLogin();
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    try {
-      await rl.question('Browser opened with persistent profile. Sign in if needed, then press Enter to save/close...');
-    } finally {
-      rl.close();
-      await provider.close();
-    }
-    return;
-  }
-
   if (command === 'validate-provider') {
     const providerPath = required(args, 'provider');
-    const config = await loadProvider(providerPath);
-    console.log(JSON.stringify(config, null, 2));
+    const loaded = await loadProviderAndBrowser(providerPath);
+    console.log(JSON.stringify(loaded, null, 2));
     return;
   }
 
   if (command === 'doctor-provider') {
     const providerPath = required(args, 'provider');
-    const config = await loadProvider(providerPath);
-    const provider = new UniversalBrowserProvider(config);
+    const { providerConfig, browserConfig } = await loadProviderAndBrowser(providerPath);
+    const provider = new BrowserChatProvider(providerConfig, browserConfig);
     try {
       const report = await provider.diagnoseLocators();
       console.log(JSON.stringify(report, null, 2));
@@ -286,11 +346,53 @@ function numberArg(value: string | boolean | undefined, fallback: number, min: n
   return result;
 }
 
-async function loadProvider(file: string) {
+export async function loadBrowserConfig(file: string): Promise<BrowserConnectionConfig> {
   const absolute = path.resolve(file);
   const raw = JSON.parse(await fs.readFile(absolute, 'utf8')) as unknown;
-  const parsed = ProviderConfigSchema.parse(raw);
-  return { ...parsed, profileDir: path.resolve(path.dirname(absolute), parsed.profileDir) };
+  const parsed = BrowserConnectionConfigSchema.parse(raw);
+  if ('userDataDir' in parsed && parsed.userDataDir) {
+    return { ...parsed, userDataDir: path.resolve(path.dirname(absolute), parsed.userDataDir) };
+  }
+  return parsed;
+}
+
+export async function loadProviderAndBrowser(providerFile: string): Promise<{ providerConfig: ProviderConfig; browserConfig: BrowserConnectionConfig }> {
+  const absolute = path.resolve(providerFile);
+  const raw = JSON.parse(await fs.readFile(absolute, 'utf8')) as unknown;
+  const providerConfig = ProviderConfigSchema.parse(raw);
+
+  if (providerConfig.browserRef) {
+    const browserPath = path.resolve(path.dirname(absolute), providerConfig.browserRef);
+    const browserConfig = await loadBrowserConfig(browserPath);
+    return { providerConfig, browserConfig };
+  }
+
+  // Backward compatibility fallback for legacy provider configs without browserRef
+  if (providerConfig.cdpUrl) {
+    const browserConfig = BrowserConnectionConfigSchema.parse({
+      id: `${providerConfig.name}-cdp`,
+      kind: 'playwright-cdp',
+      cdpUrl: providerConfig.cdpUrl,
+      headless: providerConfig.headless ?? false,
+      keepAlive: true,
+      allowedOrigins: [providerConfig.url],
+      allowRemoteEndpoint: false
+    });
+    return { providerConfig, browserConfig };
+  }
+
+  const browserConfig = BrowserConnectionConfigSchema.parse({
+    id: providerConfig.name,
+    kind: 'playwright-managed',
+    channel: 'chrome',
+    userDataDir: path.resolve(path.dirname(absolute), providerConfig.profileDir ?? '.profile'),
+    headless: providerConfig.headless ?? false,
+    keepAlive: true,
+    allowedOrigins: [providerConfig.url],
+    allowRemoteEndpoint: false
+  });
+
+  return { providerConfig, browserConfig };
 }
 
 async function readTaskFromStdin(): Promise<string> {
@@ -302,32 +404,20 @@ async function readTaskFromStdin(): Promise<string> {
 
 function printHelp(): void {
   console.log(`
-Reverse Agent Bridge
+Reverse Agent Bridge v0.4
 
 Commands:
   inspect --workspace PATH [--max-files 250]
-  run --workspace PATH --provider provider.json --task "..." [--worktree] [--require-verify] [--repair-attempts 5]
-  autofix --workspace PATH --provider provider.json --task "..." [--repair-attempts 5] [--reviewer-provider reviewer.json] [--lint] [--device-check] [--allow-device]
+  browser-profiles [--browser chrome|edge]
+  browser-doctor --browser-config config/browsers/chrome-ai.json
+  browser-tabs --browser-config config/browsers/chrome-ai.json
+  browser-bootstrap --browser-config config/browsers/chrome-ai.json
+  run --workspace PATH --provider config/providers/chatgpt.json --task "..." [--worktree] [--require-verify] [--repair-attempts 5]
+  autofix --workspace PATH --provider config/providers/chatgpt.json --task "..." [--repair-attempts 5] [--reviewer-provider config/providers/claude.json] [--lint] [--device-check] [--allow-device]
   serve --workspace PATH [--host 127.0.0.1] [--port 7432] [--api-token TOKEN]
-  login --provider provider.json
-  validate-provider --provider provider.json
-  doctor-provider --provider provider.json
-
-Execution safety:
-  --worktree                    run in an isolated temporary Git worktree
-  --sandbox docker              execute model-controlled build/shell commands in Docker
-  --docker-image IMAGE          required with Docker sandbox
-  --docker-network none|bridge  default: none
-  --docker-memory 4g            optional resource limit
-  --docker-cpus 2               optional resource limit
-  --trust-workspace             allow build/test without approval
-  --allow-shell                 permit run_command after approval
-  --allow-device                permit mutating ADB tools after approval
-
-Recommended autonomous repair:
-  npm run dev -- autofix --workspace /path/to/project --provider config/providers/my-chat.json --task "Fix the failing build" --trust-workspace
-
-For untrusted repositories, omit --trust-workspace (approval is required) or prefer --sandbox docker --docker-image <toolchain-image>.
+  login --provider config/providers/chatgpt.json
+  validate-provider --provider config/providers/chatgpt.json
+  doctor-provider --provider config/providers/chatgpt.json
 `);
 }
 

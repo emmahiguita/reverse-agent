@@ -1,6 +1,6 @@
 {
   "name": "reverse-agent-bridge",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Browser-mediated SaaS chat to verified local engineering runtime with worktree isolation, repair gates, project detection, Android/ADB and optional Docker sandboxing.",
@@ -21,10 +21,12 @@
   "dependencies": {
     "fastify": "^5.11.0",
     "playwright": "^1.60.0",
+    "selenium-webdriver": "^4.47.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",
+    "@types/selenium-webdriver": "^4.35.6",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   }

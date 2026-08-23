@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const LocatorSchema = z.object({
+export const LocatorSchema = z.object({
   kind: z.enum(['testId', 'role', 'css', 'text', 'placeholder', 'label']),
   value: z.string().min(1).optional(),
   role: z.string().min(1).optional(),
@@ -18,16 +18,25 @@ const LocatorSchema = z.object({
   }
 });
 
+export const TabMatchSchema = z.object({
+  urlPattern: z.string().optional(),
+  titlePattern: z.string().optional(),
+  openIfMissing: z.boolean().default(true)
+}).default({ openIfMissing: true });
+
 export const ProviderConfigSchema = z.object({
   name: z.string().min(1).max(80),
-  url: z.url(),
-  profileDir: z.string().min(1),
-  headless: z.boolean().default(false),
+  browserRef: z.string().min(1).optional(),
+  url: z.string().url(),
+  profileDir: z.string().min(1).optional(),
+  headless: z.boolean().optional(),
   cdpUrl: z.string().min(1).optional(),
+  tab: TabMatchSchema,
   composer: z.array(LocatorSchema).min(1).max(20),
   send: z.array(LocatorSchema).max(20).default([]),
   assistantMessages: z.array(LocatorSchema).max(20).default([]),
   generationIndicators: z.array(LocatorSchema).max(20).default([]),
+  responseStrategy: z.enum(['assistant-message', 'body-delta']).default('assistant-message'),
   timeouts: z.object({
     navigationMs: z.number().int().positive().max(300_000).default(60_000),
     responseMs: z.number().int().positive().max(900_000).default(180_000),
@@ -37,3 +46,4 @@ export const ProviderConfigSchema = z.object({
 
 export type ProviderConfig = z.infer<typeof ProviderConfigSchema>;
 export type LocatorConfig = z.infer<typeof LocatorSchema>;
+export type TabMatchConfig = z.infer<typeof TabMatchSchema>;

@@ -31,11 +31,12 @@ export class UniversalBrowserProvider implements ChatProvider {
       const targetHost = safeHost(this.config.url);
       this.page = this.context.pages().find((candidate) => safeHost(candidate.url()) === targetHost) ?? this.context.pages()[0] ?? await this.context.newPage();
     } else {
-      const profileDir = path.resolve(this.config.profileDir);
-      this.context = await chromium.launchPersistentContext(profileDir, {
-        headless: this.config.headless,
+      const profileDir = path.resolve(this.config.profileDir ?? '.profile');
+      const launchOptions: Parameters<typeof chromium.launchPersistentContext>[1] = {
         viewport: { width: 1440, height: 1000 }
-      });
+      };
+      if (this.config.headless !== undefined) launchOptions.headless = this.config.headless;
+      this.context = await chromium.launchPersistentContext(profileDir, launchOptions);
       this.page = this.context.pages()[0] ?? await this.context.newPage();
     }
     this.page.setDefaultTimeout(15_000);

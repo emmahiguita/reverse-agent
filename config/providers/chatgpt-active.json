@@ -1,7 +1,12 @@
 {
   "name": "chatgpt-active-session",
+  "browserRef": "../browsers/chrome-cdp.json",
   "url": "https://chatgpt.com",
-  "cdpEndpoint": "http://127.0.0.1:9222",
+  "tab": {
+    "urlPattern": "^https://chatgpt\\.com",
+    "titlePattern": "ChatGPT",
+    "openIfMissing": true
+  },
   "composer": [
     { "kind": "testId", "value": "prompt-textarea" },
     { "kind": "css", "value": "#prompt-textarea" },
@@ -23,6 +28,7 @@
     { "kind": "testId", "value": "stop-button" },
     { "kind": "role", "role": "button", "namePattern": "stop|detener" }
   ],
+  "responseStrategy": "assistant-message",
   "timeouts": {
     "navigationMs": 60000,
     "responseMs": 180000,

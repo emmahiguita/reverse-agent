@@ -1,0 +1,15 @@
+{
+  "id": "selenium-chrome",
+  "kind": "selenium-managed",
+  "browser": "chrome",
+  "userDataDir": ".browser-profiles/selenium-ai",
+  "profileDirectory": "Default",
+  "headless": false,
+  "keepAlive": true,
+  "allowedOrigins": [
+    "https://chatgpt.com",
+    "https://claude.ai",
+    "https://chat.deepseek.com",
+    "https://chat.qwenlm.ai"
+  ]
+}

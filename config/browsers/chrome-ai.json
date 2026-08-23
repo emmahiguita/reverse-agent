@@ -1,0 +1,14 @@
+{
+  "id": "chrome-ai",
+  "kind": "playwright-managed",
+  "channel": "chrome",
+  "userDataDir": ".browser-profiles/chrome-ai",
+  "headless": false,
+  "keepAlive": true,
+  "allowedOrigins": [
+    "https://chatgpt.com",
+    "https://claude.ai",
+    "https://chat.deepseek.com",
+    "https://chat.qwenlm.ai"
+  ]
+}

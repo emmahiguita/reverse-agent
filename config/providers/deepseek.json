@@ -1,23 +1,32 @@
 {
   "name": "deepseek",
+  "browserRef": "../browsers/chrome-ai.json",
   "url": "https://chat.deepseek.com",
-  "profileDir": ".browser-profiles/deepseek",
+  "tab": {
+    "urlPattern": "^https://chat\\.deepseek\\.com",
+    "titlePattern": "DeepSeek",
+    "openIfMissing": true
+  },
   "composer": [
-    { "kind": "css", "value": "#chat-input" },
+    { "kind": "testId", "value": "chat-input" },
+    { "kind": "css", "value": "textarea#chat-input" },
     { "kind": "role", "role": "textbox" },
     { "kind": "css", "value": "textarea" }
   ],
   "send": [
-    { "kind": "role", "role": "button", "namePattern": "send|enviar" },
-    { "kind": "css", "value": "button[type=\"submit\"]" },
-    { "kind": "css", "value": ".ds-icon-button" }
+    { "kind": "testId", "value": "send-button" },
+    { "kind": "css", "value": "div[role=\"button\"]:has-text(\"Send\")" },
+    { "kind": "css", "value": "button[type=\"submit\"]" }
   ],
   "assistantMessages": [
-    { "kind": "css", "value": ".ds-markdown" }
+    { "kind": "css", "value": ".ds-markdown" },
+    { "kind": "css", "value": "[data-testid*=\"assistant-message\"]" }
   ],
   "generationIndicators": [
+    { "kind": "css", "value": ".ds-loading" },
     { "kind": "role", "role": "button", "namePattern": "stop|detener" }
   ],
+  "responseStrategy": "assistant-message",
   "timeouts": {
     "navigationMs": 60000,
     "responseMs": 180000,
