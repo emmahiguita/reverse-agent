@@ -1,0 +1,41 @@
+{
+  "name": "perplexity",
+  "browserRef": "../browsers/chrome-ai.json",
+  "url": "https://www.perplexity.ai",
+  "tab": {
+    "urlPattern": "^https://www\\.perplexity\\.ai",
+    "titlePattern": "Perplexity",
+    "openIfMissing": true
+  },
+  "composer": [
+    { "kind": "testId", "value": "search-input" },
+    { "kind": "css", "value": "textarea[placeholder*=\"Ask\" i]" },
+    { "kind": "css", "value": "textarea[placeholder*=\"Pregunta\" i]" },
+    { "kind": "role", "role": "textbox" },
+    { "kind": "css", "value": "textarea" }
+  ],
+  "send": [
+    { "kind": "testId", "value": "submit-button" },
+    { "kind": "css", "value": "button[aria-label*=\"Submit\" i]" },
+    { "kind": "css", "value": "button[aria-label*=\"Enviar\" i]" },
+    { "kind": "role", "role": "button", "namePattern": "submit|send|enviar" },
+    { "kind": "css", "value": "button[type=\"submit\"]" }
+  ],
+  "assistantMessages": [
+    { "kind": "testId", "value": "answer-content" },
+    { "kind": "css", "value": ".prose" },
+    { "kind": "css", "value": "[data-testid*=\"answer\"]" },
+    { "kind": "css", "value": ".default-prose" }
+  ],
+  "generationIndicators": [
+    { "kind": "testId", "value": "stop-generating" },
+    { "kind": "css", "value": "button[aria-label*=\"Stop\" i]" },
+    { "kind": "role", "role": "button", "namePattern": "stop|detener" }
+  ],
+  "responseStrategy": "assistant-message",
+  "timeouts": {
+    "navigationMs": 60000,
+    "responseMs": 180000,
+    "stableMs": 2000
+  }
+}

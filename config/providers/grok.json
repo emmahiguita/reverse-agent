@@ -1,0 +1,36 @@
+{
+  "name": "grok",
+  "browserRef": "../browsers/chrome-ai.json",
+  "url": "https://grok.com",
+  "tab": {
+    "urlPattern": "^https://(grok\\.com|x\\.com/i/grok)",
+    "titlePattern": "Grok",
+    "openIfMissing": true
+  },
+  "composer": [
+    { "kind": "css", "value": "textarea[placeholder*=\"Ask\" i]" },
+    { "kind": "role", "role": "textbox" },
+    { "kind": "css", "value": "textarea" }
+  ],
+  "send": [
+    { "kind": "css", "value": "button[aria-label*=\"Grok\" i]" },
+    { "kind": "css", "value": "button[aria-label*=\"Send\" i]" },
+    { "kind": "role", "role": "button", "namePattern": "send|grok|enviar" },
+    { "kind": "css", "value": "button[type=\"submit\"]" }
+  ],
+  "assistantMessages": [
+    { "kind": "css", "value": ".response-content" },
+    { "kind": "css", "value": ".message-bubble" },
+    { "kind": "css", "value": "[data-testid*=\"message\"]" }
+  ],
+  "generationIndicators": [
+    { "kind": "css", "value": "button[aria-label*=\"Stop\" i]" },
+    { "kind": "role", "role": "button", "namePattern": "stop|detener" }
+  ],
+  "responseStrategy": "assistant-message",
+  "timeouts": {
+    "navigationMs": 60000,
+    "responseMs": 180000,
+    "stableMs": 2000
+  }
+}
